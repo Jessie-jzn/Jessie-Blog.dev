@@ -6,34 +6,35 @@ import { subscribeToNewsletter } from "@/lib/mailchimp";
 const NewsletterSubscribe: React.FC = () => {
   const { t } = useTranslation("common");
   const emailInputId = useId();
-  const formRef = useRef<HTMLFormElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
+  const submittingRef = useRef(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
   const handleSubscribe = useCallback(
     async (event: React.FormEvent) => {
       event.preventDefault();
-      if (emailRef.current) {
-        const email = emailRef.current.value;
-        if (email) {
-          try {
-            const response = await subscribeToNewsletter(email);
-            if (response.success) {
-              setMessage(t("subscriptionSuccess"));
-              emailRef.current.value = "";
-            } else {
-              setMessage(response.message);
-            }
-          } catch (error) {
-            console.error("Subscription failed:", error);
-            setMessage(t("subscriptionFailed"));
-          } finally {
-            setIsSubmitting(false);
-          }
-        } else {
-          setMessage(t("emailRequired"));
-        }
+      if (submittingRef.current) return;
+
+      const input = emailRef.current;
+      const email = input?.value.trim();
+      if (!input || !email) {
+        setMessage(t("emailRequired"));
+        return;
+      }
+
+      submittingRef.current = true;
+      setIsSubmitting(true);
+      setMessage(null);
+      try {
+        const response = await subscribeToNewsletter(email);
+        setMessage(t(response.success ? "subscriptionSuccess" : "subscriptionFailed"));
+        if (response.success) input.value = "";
+      } catch {
+        setMessage(t("subscriptionFailed"));
+      } finally {
+        submittingRef.current = false;
+        setIsSubmitting(false);
       }
     },
     [t]
@@ -42,8 +43,8 @@ const NewsletterSubscribe: React.FC = () => {
   return (
     <form
       className="group/form"
-      ref={formRef}
       onSubmit={handleSubscribe}
+      aria-busy={isSubmitting}
     >
       <div className="flex flex-col gap-3 sm:flex-row">
         <label htmlFor={emailInputId} className="sr-only">
@@ -97,11 +98,9 @@ const NewsletterSubscribe: React.FC = () => {
           )}
         </button>
       </div>
-      {message && (
-        <p className="mt-3 text-xs text-primaryStrong transition-colors duration-300 md:text-sm">
-          {message}
-        </p>
-      )}
+      <p role="status" className="mt-3 text-xs text-primaryStrong empty:mt-0 md:text-sm">
+        {message}
+      </p>
     </form>
   );
 };

@@ -43,6 +43,16 @@
   "emailRequired": "先填一下你的邮箱吧。",
   "subscriptionSuccess": "订阅好了，谢谢你愿意继续读。",
   "subscriptionFailed": "这次没订阅成功，请稍后再试。",
+  "mobileMenu": {
+    "label": "移动端导航",
+    "open": "打开菜单",
+    "close": "关闭菜单"
+  },
+  "navigationFeedback": {
+    "loading": "正在打开页面…",
+    "failed": "页面加载失败。",
+    "retry": "重试"
+  },
   "emailAddress": "邮箱地址",
   "articleList": {
     "all": "全部文章",

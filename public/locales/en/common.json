@@ -43,6 +43,16 @@
   "emailRequired": "Please enter your email address.",
   "subscriptionSuccess": "You’re subscribed. Thanks for reading along.",
   "subscriptionFailed": "That didn’t go through. Please try again later.",
+  "mobileMenu": {
+    "label": "Mobile navigation",
+    "open": "Open menu",
+    "close": "Close menu"
+  },
+  "navigationFeedback": {
+    "loading": "Opening page…",
+    "failed": "Couldn’t open the page.",
+    "retry": "Try again"
+  },
   "emailAddress": "Email address",
   "articleList": {
     "all": "All Articles",

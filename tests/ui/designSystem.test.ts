@@ -224,11 +224,30 @@ test("closed mobile navigation is hidden from keyboard and assistive technology"
   assert.match(navMobile, /aria-expanded=\{navShow\}/);
   assert.match(navMobile, /aria-controls=\{mobileMenuId\}/);
   assert.match(navMobile, /id=\{mobileMenuId\}/);
-  assert.match(navMobile, /aria-hidden=\{!navShow\}/);
-  assert.match(
-    navMobile,
-    /navShow\s*\?\s*["']visible translate-x-0["']\s*:\s*["'][^"']*invisible[^"']*pointer-events-none[^"']*translate-x-full[^"']*["']/,
-  );
+  assert.match(navMobile, /<dialog\s/);
+  assert.match(navMobile, /\.showModal\(\)/);
+  assert.match(navMobile, /onClose=\{/);
+  assert.match(navMobile, /overflow-y-auto/);
+});
+
+test("the app reports loading and failed page transitions", () => {
+  const app = readFileSync("pages/_app.tsx", "utf8");
+  const feedbackPath = "components/RouteFeedback.tsx";
+  assert.match(app, /<RouteFeedback\s*\/>/);
+  const feedback = readFileSync(feedbackPath, "utf8");
+  for (const event of ["routeChangeStart", "routeChangeComplete", "routeChangeError"]) {
+    assert.match(feedback, new RegExp(`events.on\\(["']${event}`));
+    assert.match(feedback, new RegExp(`events.off\\(["']${event}`));
+  }
+  assert.match(feedback, /role="status"/);
+  assert.match(feedback, /cancelled/);
+});
+
+test("newsletter shows pending feedback before awaiting the request", () => {
+  assert.match(newsletterSubscribe, /setIsSubmitting\(true\)[\s\S]*await subscribeToNewsletter/);
+  assert.match(newsletterSubscribe, /finally \{[\s\S]*setIsSubmitting\(false\)/);
+  assert.match(newsletterSubscribe, /aria-busy=\{isSubmitting\}/);
+  assert.match(newsletterSubscribe, /role="status"/);
 });
 
 test("primary hubs no longer use the legacy warm canvas or raw mint hex", () => {
@@ -352,8 +371,7 @@ test("Article related content sits directly below the author profile in the Noti
   );
   assert.doesNotMatch(notionPage, /<AdSense \/>[\s\S]*<NotionPageAside/);
   assert.match(articleAside, /<Sidebar flat \/>[\s\S]*<NotionPageAside relatedPosts=\{relatedPosts\} \/>/);
-  assert.match(notionPageAside, /variant="index"/);
-  assert.match(notionPageAside, /position=\{index \+ 1\}/);
+  assert.match(notionPageAside, /<ol\b[\s\S]*<li\b[\s\S]*href=\{canonicalArticlePath\(post\)\}/);
 });
 
 test("Article aside uses one shared surface instead of nested profile and related cards", () => {

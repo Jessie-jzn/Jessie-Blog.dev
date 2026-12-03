@@ -75,6 +75,7 @@ export async function subscribeToNewsletter(
   try {
     const response = await fetch("/api/subscribe", {
       method: "POST",
+      signal: AbortSignal.timeout(15_000),
       headers: {
         "Content-Type": "application/json",
       },
@@ -90,7 +91,7 @@ export async function subscribeToNewsletter(
     }
 
     const data = await response.json();
-    return { success: data.status, message: data.message };
+    return { success: data.status === "success", message: data.message };
   } catch (error) {
     console.error("Error subscribing to newsletter:", error);
     return {
