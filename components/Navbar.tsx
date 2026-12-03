@@ -117,6 +117,7 @@ const Navbar = ({
               alt="avatar"
               width={192}
               height={192}
+              sizes="(max-width: 430px) 32px, 40px"
               quality={75}
               priority
               className="h-10 w-10 rounded-full xs:h-8 xs:w-8"

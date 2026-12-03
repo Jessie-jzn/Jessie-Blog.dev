@@ -1,11 +1,11 @@
 /** 组合文章页的作者资料与相关推荐，使它们在同一个 Notion 侧栏中纵向排列。 */
 import React from 'react';
-import * as Types from '@/lib/type';
+import type { RelatedPost } from '@/lib/services/RelatedPostsService';
 import NotionPageAside from './NotionPageAside';
 import Sidebar from '@/components/Sidebar';
 
 interface ArticleAsideProps {
-  relatedPosts?: Types.Post[];
+  relatedPosts?: RelatedPost[];
 }
 
 const ArticleAside: React.FC<ArticleAsideProps> = ({ relatedPosts }) => {

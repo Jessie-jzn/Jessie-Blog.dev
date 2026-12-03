@@ -40,3 +40,6 @@ next-env.d.ts
 /public/*.txt
 /public/robots.txt
 /public/sitemap*.xml
+
+# IndexNow ownership file is intentionally public
+!/public/55623e92351691fb5b50f212fa4929b9.txt

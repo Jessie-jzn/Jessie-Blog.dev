@@ -24,15 +24,7 @@ test('returns compact related article data without unused Notion metadata', () =
     {
       id: 'related',
       title: 'related',
-      tags: ['Australia'],
       category: 'whv-zh',
-      summarize: 'related summary',
-      publishDate: 0,
-      publishDay: '',
-      lastEditedDate: '',
-      lastEditedDay: '',
-      pageCover: 'https://example.com/cover.jpg',
-      pageCoverThumbnail: 'https://example.com/thumb.jpg',
       slug: 'related-slug',
     },
   ]);

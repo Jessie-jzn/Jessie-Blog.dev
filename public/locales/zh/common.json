@@ -11,7 +11,11 @@
     "lifeDescription": "回国以后在上海工作、生活的一些记录。",
     "lifeKeywords": "上海生活, 回国工作, 生活记录, Jessie",
     "whvKeywords": "澳洲 WHV, 澳洲打工度假, WHV 找工作, 澳洲生活",
-    "articlesDescription": "Jessie 的 AI 开发、澳洲 WHV、旅行和生活记录。",
+    "articlesDescription": "浏览 Jessie 的文章，查找 AI 开发笔记、澳洲打工度假攻略、自由行路线和上海生活记录。技术篇整理 Next.js、Notion、Python 和大语言模型开发中遇到的问题；澳洲 WHV 篇从签证申请写到落地办卡、找工作与集签；旅行篇收录中国、日本、韩国和澳洲的交通、行程、住宿与景点经验，方便出发前按目的地查阅。",
+    "technicalDescription": "Jessie 的技术笔记记录前端与 AI 项目实践。包括 Next.js 和 Notion 搭建个人网站的系列教程，涵盖路由、国际化、部署与踩坑，也有 JavaScript、TypeScript、Python、前端面试和大语言模型应用的学习记录。可以按主题查阅开发中的问题、代码示例和解决过程，再应用到自己的项目里。",
+    "travelDescription": "按目的地查阅 Jessie 的自由行攻略和旅行记录。这里有澳洲海岛、中国城市、日本关西与韩国济州岛等地的路线，也整理了机场到市区的交通、住宿选址、吃饭与景点安排。每篇文章围绕实际遇到的问题展开，例如怎么买票、不同交通方式怎么选、行程排几天合适，以及哪些地方可以顺路一起逛，方便你做行程或临出发前核对细节。",
+    "projectsDescription": "浏览 Jessie 的个人项目和开源工具，包括软考复习项目 Software Designer Exam Guide、多平台票务监控工具、带证据引用的 AI 研究助手 ChainLens，以及我在澳洲打工度假时制作的邮编地图工具。了解工具解决的问题和使用场景，并附代码或项目入口，方便进一步了解实现方式或动手试用。",
+    "aboutDescription": "认识 Jessie，一位从前端开发转向 AI 应用的开发者。她曾在澳洲打工度假，回国后在上海工作。这里介绍她从写网页到做 AI 项目的经历、目前关注的技术方向，以及为什么开这个博客。你也可以找到她的联系方式和项目入口，继续阅读她写的澳洲签证、找工与落地经验、各地自由行记录，以及开发过程中遇到的问题和解决办法。",
     "articlesKeywords": "AI 开发, 澳洲 WHV, 旅行记录, 上海生活",
     "tagsDescription": "按标签浏览 Jessie 的文章。",
     "tagDescription": "浏览关于 {{tag}} 的文章。"

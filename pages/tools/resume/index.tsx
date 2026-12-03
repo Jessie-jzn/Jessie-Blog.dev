@@ -2,9 +2,9 @@
  * 在线简历工具页：提供 Markdown 编辑、AI 内容生成与 PDF 导出功能。
  */
 
-import { useState, useEffect, useCallback } from "react";
+import "react-markdown-editor-lite/lib/index.css";
+import { useState, useEffect, useCallback, useRef } from "react";
 import dynamic from "next/dynamic";
-import { usePDF } from "react-to-pdf";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { GetStaticProps } from "next";
 import Head from "next/head";
@@ -41,8 +41,7 @@ export default function MarkdownResume() {
     themes.github.name as keyof typeof themes
   );
 
-  // 导出 PDF 所需 hook
-  const { toPDF, targetRef } = usePDF({ filename: "resume.pdf" });
+  const targetRef = useRef<HTMLDivElement>(null);
 
   // 初始化加载本地缓存
   useEffect(() => {
@@ -68,7 +67,7 @@ export default function MarkdownResume() {
       </div>
     </div>
 
-  ), [targetRef, theme]);
+  ), [theme]);
 
   // 图片上传处理（此处为 base64 示例，可改为上传至 OSS 等）
   const handleImageUpload = async (file: File) => {

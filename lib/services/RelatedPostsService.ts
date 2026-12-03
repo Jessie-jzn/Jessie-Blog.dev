@@ -3,10 +3,12 @@
  */
 import type * as Types from "../type.ts";
 
+export type RelatedPost = Pick<Types.Post, "id" | "title" | "category" | "slug">;
+
 export function getRelatedPosts(
   postId: string,
   allPages: Types.Post[],
-): Types.Post[] {
+): RelatedPost[] {
   if (!allPages?.length) {
     return [];
   }
@@ -29,19 +31,11 @@ export function getRelatedPosts(
   );
 
   return related.slice(0, 10).map(
-    (post): Types.Post => ({
+    (post) => ({
       id: post.id,
       title: post.title,
-      tags: post.tags ?? [],
       category: post.category ?? "",
-      summarize: post.summarize ?? "",
-      publishDate: post.publishDate ?? 0,
-      publishDay: post.publishDay ?? "",
-      lastEditedDate: post.lastEditedDate ?? "",
-      lastEditedDay: post.lastEditedDay ?? "",
-      pageCover: post.pageCover ?? "",
-      pageCoverThumbnail: post.pageCoverThumbnail ?? "",
-      slug: post.slug,
+      slug: post.slug ?? "",
     })
   );
 }

@@ -1,5 +1,4 @@
 /** 根据滚动阈值显示平滑返回页面顶部的浮动按钮。 */
-import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
 
 interface BackToTopProps {
@@ -18,7 +17,7 @@ const BackToTop = ({
   const scrollToTop = () => {
     window.scrollTo({
       top: 0,
-      behavior: "smooth",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
     });
   };
 
@@ -31,7 +30,8 @@ const BackToTop = ({
       }
     };
 
-    window.addEventListener("scroll", handleScroll);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", handleScroll);
     };
@@ -40,17 +40,13 @@ const BackToTop = ({
   if (!showScrollToTop) return null;
 
   return (
-    <motion.button
+    <button
+      type="button"
       onClick={scrollToTop}
-      className={className}
-      whileHover={{ scale: 1.1 }}
-      whileTap={{ scale: 0.9 }}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
+      className={`${className} motion-safe:hover:scale-105 motion-safe:active:scale-95`}
     >
       {buttonText}
-    </motion.button>
+    </button>
   );
 };
 

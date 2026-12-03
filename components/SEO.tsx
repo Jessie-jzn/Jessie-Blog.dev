@@ -196,6 +196,7 @@ export const BlogSEO = ({
     <>
       <CommonSEO
         title={title}
+        description={description}
         ogType="article"
         image={image}
         keywords={keywords}

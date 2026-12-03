@@ -1,11 +1,11 @@
 /** 在 Notion 文章侧栏显示简洁的相关文章标题列表。 */
 import React, { useMemo } from "react";
 import Link from "next/link";
-import * as Types from "@/lib/type";
+import type { RelatedPost } from "@/lib/services/RelatedPostsService";
 import { canonicalArticlePath } from "@/lib/routing/articleRoute";
 
 interface NotionPageAsideProps {
-  relatedPosts?: Types.Post[];
+  relatedPosts?: RelatedPost[];
 }
 
 const NotionPageAside: React.FC<NotionPageAsideProps> = ({

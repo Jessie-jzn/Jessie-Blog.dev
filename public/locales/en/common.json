@@ -11,7 +11,11 @@
     "lifeDescription": "Notes on working and living in Shanghai after coming back to China.",
     "lifeKeywords": "Shanghai life, working in China, personal notes, Jessie",
     "whvKeywords": "Australian WHV, Australia working holiday, WHV jobs, life in Australia",
-    "articlesDescription": "Jessie's notes on AI development, an Australian working holiday, travel, and everyday life.",
+    "articlesDescription": "Browse Jessie’s posts on AI development, Australia’s working holiday visa, and independent travel, from coding guides to job searches and trip itineraries.",
+    "technicalDescription": "Read Jessie’s technical notes on AI development, Next.js, Notion, Python, and TypeScript, with tutorials, deployment tips, and lessons from real projects.",
+    "travelDescription": "Plan independent trips with Jessie’s guides to Australia, China, Japan, and South Korea. Compare transport, itineraries, attractions, and places to stay.",
+    "projectsDescription": "Explore Jessie’s open-source projects, including ChainLens, a ticket monitor, a software exam study guide, and an Australian working holiday postcode map.",
+    "aboutDescription": "Meet Jessie, an AI developer in Shanghai. Read about her move from frontend development to AI, her Australian working holiday, and what she writes about.",
     "articlesKeywords": "AI development, Australian WHV, travel journal, Shanghai life",
     "tagsDescription": "Browse Jessie's posts by tag.",
     "tagDescription": "Browse posts about {{tag}}."

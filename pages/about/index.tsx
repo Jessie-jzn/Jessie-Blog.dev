@@ -32,7 +32,7 @@ const About = () => {
     <>
       <CommonSEO
         title={t('hero.title', { ns: 'about' })}
-        description={t('hero.subtitle', { ns: 'about' })}
+        description={t('seo.aboutDescription', { ns: 'common' })}
         keywords={t('seo.aboutKeywords', { ns: 'common' })}
       />
       <div className='bg-canvas text-ink'>
@@ -55,6 +55,7 @@ const About = () => {
                 src='/images/avatar.png'
                 alt='Jessie'
                 fill
+                sizes="(max-width: 639px) 112px, 144px"
                 className='object-cover'
                 priority
               />

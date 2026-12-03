@@ -10,7 +10,7 @@ import NotionPage from "@/components/Notion/NotionPage";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import * as Type from "@/lib/type";
 import { ExtendedRecordMap } from "notion-types";
-import { getRelatedPosts } from "@/lib/services/RelatedPostsService";
+import { getRelatedPosts, type RelatedPost } from "@/lib/services/RelatedPostsService";
 import { NOTION_POST_ID } from "@/lib/constants";
 import BlogComments from '@/components/BlogComments';
 import PostDetailLayout from '@/components/layouts/PostDetailLayout'
@@ -18,6 +18,30 @@ import {
   createArticleRouteCatalog,
 } from '@/lib/routing/articleRoute';
 import { preserveArticlePageOnTransientFailure } from '@/lib/routing/articlePageFailure';
+import articleDescriptions from '@/lib/seo/articleDescriptions.json';
+import { articleMetaDescription } from '@/lib/seo/metaDescription';
+
+const editorialDescriptions: Readonly<Record<string, string>> = articleDescriptions;
+
+function articleIntroduction(
+  recordMap: Awaited<ReturnType<NotionService['getPage']>>,
+  pageId: string,
+) {
+  const normalizedId = pageId.replace(/-/g, '');
+  const root = recordMap.block[pageId] ?? Object.entries(recordMap.block)
+    .find(([id]) => id.replace(/-/g, '') === normalizedId)?.[1];
+  const unwrap = (entry: (typeof recordMap.block)[string] | undefined) => {
+    const value = entry?.value;
+    return value && 'value' in value ? value.value : value;
+  };
+
+  return (unwrap(root)?.content ?? []).flatMap((id) => {
+    const block = unwrap(recordMap.block[id]);
+    return block?.type === 'text'
+      ? [block.properties?.title?.map(([text]) => text).join('') ?? '']
+      : [];
+  });
+}
 
 const notionService = new NotionService();
 
@@ -130,7 +154,10 @@ export const getStaticProps: GetStaticProps<
       props: {
         recordMap,
         postData,
-        relatedPosts: relatedArticles ?? [],
+        seoDescription: editorialDescriptions[resolution.canonical.path] ??
+          articleMetaDescription(postData.summarize, articleIntroduction(recordMap, resolvedPostId)) ??
+          null,
+        relatedPosts: relatedArticles,
         ...(await serverSideTranslations(locale ?? "en", ["common", "home"])),
       },
       revalidate: 3600,
@@ -153,13 +180,15 @@ export const getStaticPaths: GetStaticPaths = async () => {
 interface RenderPostProps {
   recordMap: ExtendedRecordMap;
   postData: Type.PostData;
-  relatedPosts: Type.Post[];
+  relatedPosts: RelatedPost[];
+  seoDescription: string | null;
 }
 
 const RenderPost: React.FC<RenderPostProps> = ({
   recordMap,
   postData,
   relatedPosts,
+  seoDescription,
 }) => {
   return (
     <div className="w-full">
@@ -167,6 +196,7 @@ const RenderPost: React.FC<RenderPostProps> = ({
         recordMap={recordMap}
         postData={postData}
         relatedPosts={relatedPosts}
+        seoDescription={seoDescription}
       />
       <div className="mt-12">
         <BlogComments

@@ -2,7 +2,6 @@
 import HeroPortrait from './HeroPortrait';
 import TypewriterText from './TypewriterText';
 import Link from 'next/link';
-import { motion, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'next-i18next';
 import { FiGithub, FiArrowUpRight } from 'react-icons/fi';
 import { GITHUB_PROFILE_URL } from '@/lib/home/openSourceProjects';
@@ -13,7 +12,6 @@ interface HomeHeroProps {
 
 const HomeHero: React.FC<HomeHeroProps> = ({ email }) => {
   const { t } = useTranslation('home');
-  const shouldReduceMotion = useReducedMotion();
   const mailHint = t('landing.hero.mailHint');
 
   const headlineRaw = t('landing.hero.headline', {
@@ -34,10 +32,7 @@ const HomeHero: React.FC<HomeHeroProps> = ({ email }) => {
   return (
     <section className='relative overflow-hidden bg-canvas'>
       <div className='site-container grid items-center gap-8 pb-10 pt-12 md:min-h-[34rem] md:grid-cols-2 md:gap-10 md:py-16'>
-        <motion.div
-          initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55 }}
+        <div
           className='relative z-10 max-w-xl motion-reduce:transition-none'
         >
           <p className='mb-6 text-[11px] font-medium tracking-[0.08em] text-subtle'>
@@ -45,13 +40,13 @@ const HomeHero: React.FC<HomeHeroProps> = ({ email }) => {
           </p>
 
           <h1 className='text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.055em] text-ink sm:text-[3.5rem] lg:text-[4.25rem]'>
-            <span className='block'><TypewriterText text='CODE.' delay={0.15} /></span>
-            <span className='block'><TypewriterText text='TRAVEL. LIVE.' delay={0.65} /></span>
+            <span className='block'>CODE.</span>
+            <span className='block'>TRAVEL. LIVE.</span>
           </h1>
           <p className='mt-6 text-xl font-medium tracking-tight text-ink'>
             {headline.map((line, i) => (
               <span key={`headline-${i}`}>
-                <TypewriterText text={line} delay={1.57 + headline.slice(0, i).join('').length * 0.06} />
+                <TypewriterText text={line} delay={0.15 + headline.slice(0, i).join('').length * 0.06} />
                 {i < headline.length - 1 ? <br /> : null}
               </span>
             ))}
@@ -89,7 +84,7 @@ const HomeHero: React.FC<HomeHeroProps> = ({ email }) => {
               {mailHint}
             </p>
           ) : null}
-        </motion.div>
+        </div>
 
         <HeroPortrait />
       </div>

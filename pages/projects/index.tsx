@@ -22,7 +22,7 @@ export default function ProjectsPage() {
     <div className="bg-canvas text-ink">
       <CommonSEO
         title={t("projectsPage.title")}
-        description={t("projectsPage.description")}
+        description={t("seo.projectsDescription")}
         keywords={t("seo.projectsKeywords")}
       />
       <PageHeader

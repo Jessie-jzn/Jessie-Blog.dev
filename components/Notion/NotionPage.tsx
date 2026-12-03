@@ -9,6 +9,7 @@ import { searchNotion } from '@/lib/notion/searchNotion';
 import { NotionComponents, NotionRenderer } from 'react-notion-x';
 import { Block, ExtendedRecordMap } from 'notion-types';
 import * as Types from '@/lib/type';
+import type { RelatedPost } from '@/lib/services/RelatedPostsService';
 import styles from './styles.module.css';
 import NotionPropertyValue from './NotionPropertyValue';
 import { Breadcrumbs } from './NotionPageHeader';
@@ -128,13 +129,15 @@ const propertyCreatedTimeValue = (
 interface NotionPageProps {
   recordMap: ExtendedRecordMap;
   postData?: Types.PostData;
-  relatedPosts?: Types.Post[];
+  relatedPosts?: RelatedPost[];
+  seoDescription?: string | null;
 }
 
 const NotionPage: React.FC<NotionPageProps> = ({
   recordMap,
   postData,
   relatedPosts,
+  seoDescription,
 }) => {
   const router = useRouter();
   const { locale } = router;
@@ -213,7 +216,7 @@ const NotionPage: React.FC<NotionPageProps> = ({
     <>
       <BlogSEO
         title={postData?.title}
-        description={postData?.summarize || SiteConfig.description}
+        description={seoDescription ?? (postData?.summarize || SiteConfig.description)}
         createdTime={postData?.publishDay || postData?.lastEditedDay || new Date()}
         lastEditTime={postData?.lastEditedDate || new Date()}
         image={postData?.pageCover || SiteConfig.defaultPageCover}

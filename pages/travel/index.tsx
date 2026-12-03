@@ -76,7 +76,7 @@ const TravelListPage = ({ posts, tagOptions }: any) => {
     <>
       <CommonSEO
         title={t('travel.title', { ns: 'common' })}
-        description={t('travel.description', { ns: 'common' })}
+        description={t('seo.travelDescription', { ns: 'common' })}
         keywords={t('seo.travelKeywords')}
       />
 

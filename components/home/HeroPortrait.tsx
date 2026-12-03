@@ -1,54 +1,69 @@
 import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
 import Image from 'next/image';
-import { motion, useInView, useReducedMotion, useSpring } from 'framer-motion';
 import { useTranslation } from 'next-i18next';
 import styles from './HeroMotion.module.css';
+
+const portraitSizes = '(max-width: 767px) 264px, 312px';
 
 export default function HeroPortrait() {
   const { t } = useTranslation('home');
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref);
-  const reduceMotion = useReducedMotion();
-  const [pageVisible, setPageVisible] = useState(true);
-  const x = useSpring(0, { stiffness: 100, damping: 22 });
-  const y = useSpring(0, { stiffness: 100, damping: 22 });
-  const rotate = useSpring(0, { stiffness: 100, damping: 22 });
-  const active = inView && pageVisible && !reduceMotion;
+  const [active, setActive] = useState(false);
+  const [portraitLoaded, setPortraitLoaded] = useState(false);
 
   useEffect(() => {
-    const update = () => setPageVisible(!document.hidden);
-    update();
+    const portrait = ref.current;
+    if (!portrait || typeof IntersectionObserver === 'undefined') return;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let inView = false;
+    const update = () => setActive(inView && !document.hidden && !reducedMotion.matches);
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      update();
+    });
+    observer.observe(portrait);
     document.addEventListener('visibilitychange', update);
-    return () => document.removeEventListener('visibilitychange', update);
+    reducedMotion.addEventListener('change', update);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', update);
+      reducedMotion.removeEventListener('change', update);
+    };
   }, []);
 
-  useEffect(() => {
-    if (!active) { x.set(0); y.set(0); rotate.set(0); }
-  }, [active, x, y, rotate]);
+  const resetPointer = (event: PointerEvent<HTMLDivElement>) => {
+    const { style } = event.currentTarget;
+    style.removeProperty('--portrait-x');
+    style.removeProperty('--portrait-y');
+    style.removeProperty('--portrait-rotation');
+  };
 
   const followPointer = (event: PointerEvent<HTMLDivElement>) => {
     if (!active || event.pointerType === 'touch') return;
     const bounds = event.currentTarget.getBoundingClientRect();
     const horizontal = (event.clientX - bounds.left) / bounds.width - 0.5;
     const vertical = (event.clientY - bounds.top) / bounds.height - 0.5;
-    x.set(horizontal * 7);
-    y.set(vertical * 4);
-    rotate.set(horizontal * 2);
+    const { style } = event.currentTarget;
+    style.setProperty('--portrait-x', `${horizontal * 7}px`);
+    style.setProperty('--portrait-y', `${vertical * 4}px`);
+    style.setProperty('--portrait-rotation', `${horizontal * 2}deg`);
   };
 
   return (
-    <div ref={ref} className={styles.portrait} onPointerMove={followPointer}
-      onPointerLeave={() => { x.set(0); y.set(0); rotate.set(0); }}>
-      <motion.div className={styles.pointerLayer} style={{ x, y, rotate }}>
-        <div className={styles.breathing} style={{ animationPlayState: active ? 'running' : 'paused' }}>
-          <Image src='/images/home/jessie-editorial.webp' alt={t('landing.hero.portraitAlt')} fill priority sizes='(max-width: 767px) 100vw, (max-width: 1152px) 50vw, 544px' className='object-contain' />
-          <div className={styles.blink} data-active={active} aria-hidden='true' style={{ animationPlayState: active ? 'running' : 'paused' }}>
-            <Image src='/images/home/jessie-blink.webp' alt='' fill sizes='(max-width: 767px) 100vw, (max-width: 1152px) 50vw, 544px' className='object-contain' />
-          </div>
+    <div ref={ref} className={styles.portrait} data-active={active}
+      onPointerMove={followPointer} onPointerLeave={resetPointer}>
+      <div className={styles.pointerLayer}>
+        <div className={styles.breathing}>
+          <Image src='/images/home/jessie-editorial.webp' alt={t('landing.hero.portraitAlt')} fill priority sizes={portraitSizes} className='object-contain' onLoad={() => setPortraitLoaded(true)} />
+          {active && portraitLoaded && (
+            <div className={styles.blink} aria-hidden='true'>
+              <Image src='/images/home/jessie-blink.webp' alt='' fill sizes={portraitSizes} className='object-contain' />
+            </div>
+          )}
         </div>
-      </motion.div>
-
+      </div>
     </div>
   );
 }

@@ -1,5 +1,8 @@
-.character { position: relative; }
-.character[data-caret="true"]::after {
+.character {
+  position: relative;
+  animation: typeCharacter 60ms steps(1, start) var(--type-delay) backwards;
+}
+.character::after {
   content: '';
   position: absolute;
   right: -2px;
@@ -8,6 +11,8 @@
   width: 2px;
   background: currentColor;
   pointer-events: none;
+  opacity: 0;
+  animation: typingCaret 60ms steps(1, end) var(--type-delay);
 }
 .portrait {
   position: relative;
@@ -18,6 +23,10 @@
   height: 100%;
   transform-origin: 50% 90%;
 }
+.portrait[data-active="true"] .pointerLayer {
+  transform: translate(var(--portrait-x, 0), var(--portrait-y, 0)) rotate(var(--portrait-rotation, 0deg));
+  transition: transform 180ms ease-out;
+}
 .breathing {
   position: relative;
   height: calc(100% - 2rem);
@@ -26,8 +35,10 @@
   aspect-ratio: 3 / 4;
   margin-inline: auto;
   animation: breathe 4.8s ease-in-out infinite;
+  animation-play-state: paused;
   transform-origin: 50% 90%;
 }
+.portrait[data-active="true"] .breathing { animation-play-state: running; }
 .blink {
   position: absolute;
   inset: 0;
@@ -36,7 +47,7 @@
   animation: blink 5.7s steps(1, end) infinite;
   pointer-events: none;
 }
-@keyframes typeCharacter { from { opacity: 0; } to { opacity: 1; } }
+@keyframes typeCharacter { from { visibility: hidden; } to { visibility: visible; } }
 @keyframes typingCaret {
   0% { opacity: 0; }
   1%, 99% { opacity: 1; }
@@ -53,8 +64,5 @@
 @media (min-width: 768px) { .portrait { height: 28rem; } }
 @media (prefers-reduced-motion: reduce) {
   .character, .character::after, .breathing, .blink { animation: none; }
-  .character { visibility: visible !important; }
   .character::after, .blink { opacity: 0; }
 }
-
-.blink[data-active="false"] { visibility: hidden; }

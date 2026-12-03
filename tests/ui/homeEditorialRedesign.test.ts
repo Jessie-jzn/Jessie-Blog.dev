@@ -336,7 +336,8 @@ test('Hero preloads a bounded repository-owned cartoon portrait', () => {
   assert.ok(heroImage, 'Expected the local Hero portrait Image');
   assert.match(heroImage, /\sfill(?:\s|$)/);
   assert.match(heroImage, /\spriority(?:\s|$)/);
-  assert.match(heroImage, /sizes=['"][^'"]*50vw[^'"]*['"]/);
+  assert.match(heroImage, /sizes=\{portraitSizes\}/);
+  assert.match(hero, /portraitSizes = ['"]\(max-width: 767px\) 264px, 312px['"]/);
 
   const heroPath = 'public/images/home/jessie-editorial.webp';
   assert.ok(existsSync(heroPath));
