@@ -50,22 +50,22 @@ const WhvGuideSection = ({
   return (
     <HomePageSection id={sectionId} aria-label={t('landing.aria.whv')} tone='muted'>
         <HomeSectionHeading
-          display={editorialKicker || 'A YEAR IN AUSTRALIA'}
+          display={editorialKicker || '05　/　A YEAR IN AUSTRALIA'}
           title={ttl}
           description={sub}
           href='/whv'
         />
       {intro ? <div className='mb-6 text-sm leading-7 text-subtle'>{intro}</div> : null}
 
-      <div className='mb-6 grid grid-cols-2 gap-3 md:grid-cols-4'>
+      <div className='trail-stops mb-8 grid grid-cols-2 gap-5 md:grid-cols-4'>
         {whvSteps.map((step, i) => (
           <Link
             key={step.title}
             href='/whv'
-            className='editorial-focus group rounded-lg border border-line bg-surface px-4 py-3 transition-colors hover:border-primaryStrong'
+            className='editorial-focus group relative py-3 transition-colors'
           >
-            <div className='flex items-start gap-3'>
-              <span className='text-xs font-medium tabular-nums tracking-[0.12em] text-primaryStrong'>
+            <div className='flex flex-col items-center gap-3 text-center'>
+              <span className='tabular-nums'>
                 {String(i + 1).padStart(2, '0')}
               </span>
               <div>

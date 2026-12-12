@@ -8,21 +8,20 @@ import type { Post } from '@/lib/type';
 const TechnicalGuideSection = ({ posts }: { posts: Post[] }) => {
   const { t } = useTranslation('home');
 
-  if (!posts?.length) return null;
-
   return (
     <HomePageSection
       id='technical-articles'
       aria-label={t('landing.aria.technical')}
     >
         <HomeSectionHeading
-          display='AI & TECH'
+          display='04　/　AI & TECH'
           title={t('landing.technicalSection.title')}
           description={t('landing.technicalSection.subtitle')}
           href='/technical'
         />
 
       <GuidePostCards posts={posts} />
+      {!posts.length && <a href="#open-source" className="text-primaryStrong">{t('adventure.vault')} ↑</a>}
     </HomePageSection>
   );
 };

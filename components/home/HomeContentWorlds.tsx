@@ -1,48 +1,60 @@
-/** 依据 home i18n 定义并展示首页内容世界的导航入口。 */
+import { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useTranslation } from 'next-i18next';
-import HomePageSection from '@/components/home/HomePageSection';
-import HomeSectionHeading from '@/components/home/HomeSectionHeading';
-import { FiMonitor, FiBriefcase, FiMapPin, FiCode } from 'react-icons/fi';
+import HomePageSection from './HomePageSection';
+import styles from './grove/Journal.module.css';
 
 export const HOME_WORLD_KEYS = ['ai', 'whv', 'travel', 'projects'] as const;
+const anchors = { ai: 'technical-articles', whv: 'whv-guides', travel: 'travel-guides', projects: 'open-source' };
+
+// Routes start at the lake and finish beneath the corresponding map pin.
+const routes = {
+  ai: 'M500 290 Q408 318 401 244 T260 186',
+  whv: 'M500 290 C462 404 304 318 260 439',
+  travel: 'M500 290 C630 289 607 455 750 461',
+  projects: 'M500 290 C651 262 554 127 760 158',
+};
 
 export default function HomeContentWorlds() {
   const { t } = useTranslation('home');
-  const icons = { ai: FiMonitor, whv: FiBriefcase, travel: FiMapPin, projects: FiCode };
-
+  const [selected, setSelected] = useState<typeof HOME_WORLD_KEYS[number]>('ai');
+  const item = `landing.worlds.items.${selected}`;
   return (
-    <HomePageSection aria-label={t('landing.worlds.aria')} tone='muted'>
-      <HomeSectionHeading title={t('landing.worlds.title')} href='/post' />
-      <div className='grid gap-3 sm:grid-cols-2 lg:grid-cols-4'>
-        {HOME_WORLD_KEYS.map((key, index) => {
-          const Icon = icons[key];
-          return (
-          <Link
-            key={key}
-            href={t(`landing.worlds.items.${key}.href`)}
-            className='editorial-focus group flex flex-col rounded-xl border border-line bg-surface p-5 transition-colors hover:border-primary motion-reduce:transition-none'
-          >
-            <span className='mb-4 flex justify-between text-xs tabular-nums text-subtle'>
-              {String(index + 1).padStart(2, '0')}
-              <Icon aria-hidden='true' className='h-5 w-5 text-ink' />
-            </span>
-            <span className='text-sm font-semibold tracking-tight text-ink'>{t(`landing.worlds.items.${key}.eyebrow`)}</span>
-            <span className='mt-1 text-sm font-medium text-ink'>
+    <HomePageSection id="journal" aria-label={t('landing.worlds.aria')} className={styles.atlas}>
+      <div className={styles.mapGrid}>
+        <div className={styles.map}>
+          <Image src="/images/home/atlas.webp" alt="" width={1672} height={941} sizes="(max-width: 900px) 100vw, 720px" />
+          <svg key={selected} className={styles.route} viewBox="0 0 1000 562" preserveAspectRatio="none" aria-hidden>
+            <path d={routes[selected]} pathLength="1" />
+            <circle r="9" fill="#fff9cf">
+              <animateMotion path={routes[selected]} dur="1s" fill="freeze" />
+            </circle>
+          </svg>
+          {HOME_WORLD_KEYS.map(key => (
+            <button key={key} data-place={key} aria-pressed={selected === key} onClick={() => setSelected(key)}>
               {t(`landing.worlds.items.${key}.title`)}
-            </span>
-            <span className='mt-2 text-xs leading-6 text-subtle'>
-              {t(`landing.worlds.items.${key}.description`)}
-            </span>
-            <span
-              aria-hidden='true'
-              className='mt-auto self-end pt-3 text-lg text-primaryStrong transition-transform group-hover:translate-x-1 motion-reduce:transition-none'
-            >
-              →
-            </span>
-          </Link>
-        );})}
+            </button>
+          ))}
+        </div>
+        <div className={styles.legend}>
+          <small>01　/　WORLD MAP</small>
+          <h2>{t('adventure.atlas')}</h2>
+          <div aria-live="polite">
+            <h3 key={selected}>◆　{t(`${item}.title`)}</h3>
+            <p>{t(`${item}.description`)}</p>
+          </div>
+          <div className={styles.links}>
+            <a href={`#${anchors[selected]}`}>{t('adventure.jump')} ↓</a>
+            <Link href={t(`${item}.href`)} prefetch={false}>{t('explore.viewAll')} ↗</Link>
+          </div>
+        </div>
       </div>
+      <nav className={styles.index} aria-label={t('adventure.journal')}>
+        {['open-source','home-about','technical-articles','whv-guides','travel-guides','consult'].map((id,i) => (
+          <a href={`#${id}`} key={id}>0{i+2}　{t(`adventure.sections.${id}`)}</a>
+        ))}
+      </nav>
     </HomePageSection>
   );
 }

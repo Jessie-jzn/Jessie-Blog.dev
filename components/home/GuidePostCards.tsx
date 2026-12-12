@@ -42,7 +42,7 @@ const GuidePostCards = ({ posts, layout = 'grid' }: { posts: GuidePost[]; layout
 
   if (layout === 'photos') {
     return (
-      <div className='grid gap-4 md:grid-cols-2'>
+      <div className={supporting.length ? 'postcards grid gap-5 md:grid-cols-2' : 'postcards'}>
         <HomePostCard post={toArticle(lead)} variant='photo' />
         {supporting.length ? <div className='grid gap-4'>{supporting.slice(0, 2).map((post) => <HomePostCard key={post.id} post={toArticle(post)} variant='photo' />)}</div> : null}
       </div>
@@ -50,8 +50,8 @@ const GuidePostCards = ({ posts, layout = 'grid' }: { posts: GuidePost[]; layout
   }
 
   return (
-    <div className='grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3'>
-      {posts.map((post) => <HomePostCard key={post.id} post={toArticle(post)} />)}
+    <div className='ledger grid items-start gap-x-10 md:grid-cols-2'>
+      {posts.map((post) => <HomePostCard key={post.id} post={toArticle(post)} variant="compact" />)}
     </div>
   );
 };

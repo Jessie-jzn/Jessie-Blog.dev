@@ -1,5 +1,7 @@
 /** 渲染可配置的旅行指南栏目，并将文章列表交给指南卡片展示。 */
 import { useTranslation } from 'next-i18next';
+import Scenery from './grove/Scenery';
+import styles from './grove/Journal.module.css';
 import HomeSectionHeading from '@/components/home/HomeSectionHeading';
 import GuidePostCards from '@/components/home/GuidePostCards';
 import HomePageSection from '@/components/home/HomePageSection';
@@ -25,16 +27,17 @@ const TravelGuideSection = ({
   const ttl = title ?? t('landing.travelSection.title');
   const sub = subtitle ?? t('landing.travelSection.subtitle');
 
-  if (!posts?.length) return null;
-
   return (
     <HomePageSection id={sectionId} aria-label={t('landing.aria.travel')}>
+      <div className={styles.voyage}>
+        <Scenery region="bay" voyage />
         <HomeSectionHeading
-          display={editorialKicker || 'ON THE ROAD'}
+          display={editorialKicker || '06　/　ON THE ROAD'}
           title={ttl}
           description={sub}
           href='/travel'
         />
+      </div>
       <GuidePostCards posts={posts} layout='photos' />
     </HomePageSection>
   );

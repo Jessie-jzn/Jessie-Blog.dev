@@ -67,7 +67,8 @@ test('home places a six-article technical section before WHV', () => {
   assert.ok(technicalSectionPosition < whvSectionPosition);
 
   const section = source('components/home/TechnicalGuideSection.tsx');
-  assert.match(section, /if \(!posts\?\.length\) return null/);
+  assert.match(section, /id='technical-articles'/);
+  assert.match(section, /!posts.length && <a href="#open-source"/);
   assert.match(section, /href='\/technical'/);
   assert.match(section, /<GuidePostCards posts=\{posts\} \/>/);
 
@@ -97,11 +98,15 @@ test('collaboration keeps the configured email and translated subject', () => {
   assert.match(cta, /landing\.cta\.primaryBtn/);
 });
 
-test('home uses compact responsive topic and repository cards', () => {
+test('home uses an interactive illustrated map and selectable repository slots', () => {
   const worlds = source('components/home/HomeContentWorlds.tsx');
   const projects = source('components/home/HomeProjectsPreview.tsx');
   const consultation = source('components/home/HomeConsultCta.tsx');
-  assert.match(worlds, /sm:grid-cols-2 lg:grid-cols-4/);
+  assert.match(worlds, /atlas\.webp/);
+  assert.match(worlds, /aria-pressed=\{selected === key\}/);
+  assert.match(worlds, /anchors\[selected\]/);
+  assert.match(projects, /aria-pressed=\{index === selected\}/);
+  assert.match(projects, /OPEN_SOURCE_PROJECTS\[selected\]/);
   assert.match(projects, /md:grid-cols-2/);
   assert.match(projects, /OPEN_SOURCE_PROJECTS\.map/);
   assert.match(consultation, /bg-primarySoft/);
@@ -274,12 +279,14 @@ test('open-source selection includes ChainLens instead of the personal blog', ()
   }
 });
 
-test('hero uses a light two-column composition and a GitHub action', () => {
+test('hero loads a 3D landscape, keyboard instrument and GitHub action', () => {
   const hero = source('components/home/HomeHero.tsx');
-  assert.match(
-    hero,
-    /md:grid-cols-2/
-  );
+  assert.match(hero, /<Scenery region=\{region\}/);
+  const scene = source('components/home/grove/Scenery.tsx');
+  assert.match(scene, /import\('\.\/renderer'\)/);
+  assert.match(scene, /observer.disconnect/);
+  assert.match(source('components/home/TravelGuideSection.tsx'), /<Scenery region="bay" voyage/);
+  assert.match(hero, /onKeyDown/);
   assert.match(hero, /GITHUB_PROFILE_URL/);
   assert.match(hero, /motion-reduce:transition-none/);
 });
@@ -388,13 +395,13 @@ test('home locales provide the bilingual Article CTA and world directory', () =>
   }
 });
 
-test('guide collections offer grid, feature and photo layouts', () => {
+test('guide collections offer ledger, feature and photo layouts', () => {
   const guides = source('components/home/GuidePostCards.tsx');
   const article = source('components/articles/EditorialArticleCardBody.tsx');
   assert.match(guides, /const \[lead, \.\.\.supporting\] = posts/);
   assert.match(guides, /variant='feature'/);
   assert.match(guides, /variant='photo'/);
-  assert.match(guides, /lg:grid-cols-3/);
+  assert.match(guides, /ledger grid/);
   assert.doesNotMatch(guides, /xl:grid-cols-4/);
   assert.match(article, /"lead"/);
   assert.match(article, /"index"/);
@@ -409,7 +416,7 @@ test('guide collection guards empty and single-article collections', () => {
 
 test('guide collection does not stretch a single supporting Article', () => {
   const guides = source('components/home/GuidePostCards.tsx');
-  assert.match(guides, /grid items-start gap-4/);
+  assert.match(guides, /grid items-start gap-x-10/);
 });
 
 test('guide Article conversion preserves a full cover independently of its thumbnail', () => {
@@ -453,9 +460,9 @@ test('WHV process contains no emoji presentation', () => {
   assert.match(whv, /String\(i \+ 1\)\.padStart\(2, '0'\)/);
 });
 
-test('travel keeps its empty collection guard without an editorial intro', () => {
+test('travel has a stable map anchor and uses the guarded photo collection', () => {
   const travel = source('components/home/TravelGuideSection.tsx');
-  assert.match(travel, /if \(!posts\?\.length\) return null/);
+  assert.match(travel, /sectionId = 'travel-guides'/);
   assert.match(travel, /<GuidePostCards posts=\{posts\} layout='photos' \/>/);
   assert.doesNotMatch(travel, /defaultIntro|introLine1|introLine2Before/);
   assert.doesNotMatch(travel, /rounded-2xl border border-line bg-muted/);

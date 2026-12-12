@@ -1,4 +1,51 @@
 {
+  "adventure": {
+    "exit": "退出",
+    "collect": "跟随光灵，找回散落的音符",
+    "perform": "依次弹奏亮起的音符",
+    "gate": "走向石门",
+    "won": "传送门已开启",
+    "controls": "方向键 / WASD 移动　·　空格跳跃",
+    "leap": "跳跃",
+    "journal": "冒险手记",
+    "profile": "关于我",
+    "projects": "项目",
+    "play": "陶笛",
+    "map": "世界地图",
+    "explore": "开始探索",
+    "soundOn": "音乐开",
+    "soundOff": "音乐关",
+    "scroll": "翻阅手记",
+    "close": "关闭",
+    "drag": "选择左侧地点切换风景，或从右侧直接进入栏目。左右拖动场景可以环顾四周。",
+    "instructions": "点按下方音符，或使用键盘 A 和方向键。奏出一行旋律，就能前往对应的地方。",
+    "grove": {
+      "name": "晨光森林",
+      "intro": "在上海做 AI 开发，写代码，也写旅行。",
+      "link": "技术笔记"
+    },
+    "bay": {
+      "name": "落霞港湾",
+      "intro": "从澳洲出发，记下一个人走过的路。",
+      "link": "旅行记录"
+    },
+    "ruins": {
+      "name": "星辉遗迹",
+      "intro": "收集我写过的工具和开源项目。",
+      "link": "我的项目"
+    },
+    "atlas": "选择你的目的地",
+    "jump": "翻到本章",
+    "vault": "开源装备库",
+    "sections": {
+      "open-source": "开源项目",
+      "home-about": "角色档案",
+      "technical-articles": "技术笔记",
+      "whv-guides": "澳洲 WHV",
+      "travel-guides": "旅行手记",
+      "consult": "森林邮局"
+    }
+  },
   "landing": {
     "seoTitle": "Jessie永远在路上",
     "seoDescription": "Jessie 在上海做 AI 开发，这里记录她写代码、在澳洲打工度假和独自旅行的经历。你可以从开源项目和技术笔记了解她怎样做 AI 工具、搭建个人网站，也可以查阅澳洲 WHV 签证申请、找工作、落地办卡与集签的经验。旅行部分整理中国、日本、韩国和澳洲等地的自由行路线、景点与交通，方便按正在准备的行程找资料。",

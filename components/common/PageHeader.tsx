@@ -19,7 +19,7 @@ const PageHeader = ({
   const alignment = align === "center" ? "items-center text-center" : "items-start";
 
   return (
-    <header className={`site-container site-section flex flex-col gap-4 ${alignment}`}>
+    <header className={`grove-header site-container site-section flex flex-col gap-4 ${alignment}`}>
       {eyebrow ? (
         <div className="editorial-tag rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em]">
           {eyebrow}

@@ -41,26 +41,26 @@ body {
 :root {
   --notion-max-width: 100%;
   --notion-header-height: 45px;
-  --ui-canvas: #ffffff;
-  --ui-surface: #ffffff;
-  --ui-surface-muted: #f7f7f5;
-  --ui-ink: #171717;
-  --ui-ink-muted: #6b6b67;
-  --ui-line: rgba(23, 23, 23, 0.09);
-  --ui-accent: #62bfad;
-  --ui-accent-soft: #eaf6f3;
-  --ui-accent-strong: #347f72;
+  --ui-canvas: #fbf5e5;
+  --ui-surface: #fffdf4;
+  --ui-surface-muted: #eee4ca;
+  --ui-ink: #182f29;
+  --ui-ink-muted: #545e50;
+  --ui-line: rgba(95, 78, 38, 0.23);
+  --ui-accent: #d4aa58;
+  --ui-accent-soft: #dbe9d7;
+  --ui-accent-strong: #19624e;
 }
 
 .dark {
-  --ui-canvas: #111210;
-  --ui-surface: #181a18;
-  --ui-surface-muted: #1d201e;
-  --ui-ink: #f5f5f2;
-  --ui-ink-muted: #a4a7a2;
-  --ui-line: rgba(255, 255, 255, 0.1);
-  --ui-accent-soft: rgba(98, 191, 173, 0.14);
-  --ui-accent-strong: #82d2c3;
+  --ui-canvas: #091e1c;
+  --ui-surface: #102c29;
+  --ui-surface-muted: #153631;
+  --ui-ink: #fff3ce;
+  --ui-ink-muted: #b9cbbb;
+  --ui-line: rgba(237, 202, 131, 0.24);
+  --ui-accent-soft: #22473f;
+  --ui-accent-strong: #f2cd7c;
 }
 :root:state(font-space-grotesk) {
   font-family: "Space Grotesk", sans-serif;
@@ -207,4 +207,60 @@ body {
 .scrollbar-hide {
   -ms-overflow-style: none; /* IE and Edge */
   scrollbar-width: none; /* Firefox */
+}
+
+/* Adventure journal shell. Keep the article body and Notion controls independent. */
+body { background-color:var(--ui-canvas); color:var(--ui-ink); }
+.grove-bar,.grove-footer {
+  --ui-surface:#143832;
+  --ui-surface-muted:#092621;
+  --ui-line:rgba(228,199,129,.3);
+  --ui-ink:#fff2ce;
+  --ui-ink-muted:#cedfd2;
+  --ui-accent-soft:#25483f;
+  --ui-accent-strong:#ffda88;
+  background:#092721;
+  border-color:#987d46;
+}
+.grove-bar { box-shadow:0 2px 16px #001b1c38; }
+.grove-bar > div > a,.grove-footer h3,.grove-header h1,.editorial-card h3 {
+  font-family:Georgia,"Songti SC","Noto Serif SC",serif;
+}
+.grove-bar > div > a img { outline:2px solid #e6c072; outline-offset:2px; }
+.grove-bar > div > a { color:#ffedbb; }
+.grove-bar nav a[aria-current=page] { color:#ffda88; }
+.grove-bar nav a[aria-current=page] > span { background:#e2b75d; }
+.grove-bar > div > div button[aria-label] { border-radius:50%; }
+.grove-footer { background:linear-gradient(#092721,#031512); border-top:4px double #987d46; }
+.grove-footer h3 { color:#f7d58c; font-size:1.25rem; }
+.grove-footer h3::before { content:"✦"; margin-right:.7em; }
+.grove-footer form button { color:#16261e; background:#f3d284; border:4px double #705628; }
+.grove-footer form button:hover { background:#ffe8ac; }
+.grove-header { position:relative; isolation:isolate; overflow:hidden; }
+.grove-header::before {
+  content:""; position:absolute; inset:0 0 0 42%; z-index:-1; pointer-events:none;
+  background:url(/images/home/atlas.webp) center 35% / cover;
+  mask-image:linear-gradient(90deg,transparent,#000);
+  opacity:.38;
+}
+.grove-header::after {
+  content:""; width:110px; height:3px; border-block:1px solid #ae904f;
+}
+.grove-header .editorial-tag { border-radius:3px; border-color:#ac9458; }
+.editorial-card,.editorial-surface { box-shadow:0 6px 18px #25190609; }
+.editorial-filter[aria-pressed=true] { border-color:#bb944c; background:var(--ui-accent-soft); color:var(--ui-accent-strong); }
+@media(max-width:767px) {
+  .grove-header::before { inset:0; opacity:.13; }
+}
+
+/* Clip horizontal decoration without creating a nested scroll container for view timelines. */
+@supports (animation-timeline: view()) {
+  body:has(#__next #journal),
+  #__next:has(#journal) { overflow-x: clip; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(section[data-region] + div > #journal) {
+    scroll-behavior: smooth;
+  }
 }

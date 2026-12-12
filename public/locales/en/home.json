@@ -1,4 +1,51 @@
 {
+  "adventure": {
+    "exit": "Exit",
+    "collect": "Follow the light to find the lost notes",
+    "perform": "Play the glowing notes in order",
+    "gate": "Reach the gate",
+    "won": "Portal opened",
+    "controls": "Arrows / WASD to move · Space to jump",
+    "leap": "Jump",
+    "journal": "Adventure Journal",
+    "profile": "Profile",
+    "projects": "Projects",
+    "play": "Ocarina",
+    "map": "World map",
+    "explore": "Explore",
+    "soundOn": "Sound on",
+    "soundOff": "Sound off",
+    "scroll": "Read journal",
+    "close": "Close",
+    "drag": "Choose a place on the left or open a section on the right. Drag the scene to look around.",
+    "instructions": "Tap the notes or use A and the arrow keys. Play a four-note melody to travel.",
+    "grove": {
+      "name": "Sunlit Grove",
+      "intro": "AI developer in Shanghai. I write about code and travel.",
+      "link": "Tech notes"
+    },
+    "bay": {
+      "name": "Sunset Bay",
+      "intro": "Solo travel notes from Australia and beyond.",
+      "link": "Travel journal"
+    },
+    "ruins": {
+      "name": "Starlit Ruins",
+      "intro": "A collection of tools and open-source projects I built.",
+      "link": "My projects"
+    },
+    "atlas": "Choose a destination",
+    "jump": "Go to chapter",
+    "vault": "Open-source inventory",
+    "sections": {
+      "open-source": "Projects",
+      "home-about": "Profile",
+      "technical-articles": "Tech notes",
+      "whv-guides": "WHV",
+      "travel-guides": "Travel",
+      "consult": "Letters"
+    }
+  },
   "landing": {
     "seoTitle": "Jessie on the road",
     "seoDescription": "Jessie is an AI developer in Shanghai. Explore her open-source projects, Australian working holiday guides, independent travel tips, and technical notes.",

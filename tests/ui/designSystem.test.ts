@@ -105,27 +105,27 @@ const assertDeclaration = (body: string, property: string, value: string) => {
   );
 };
 
-test("global UI tokens use the editorial palette in their light and dark scopes", () => {
+test("global UI tokens use the journal palette in their light and dark scopes", () => {
   const lightTokens = {
-    "--ui-canvas": "#ffffff",
-    "--ui-surface": "#ffffff",
-    "--ui-surface-muted": "#f7f7f5",
-    "--ui-ink": "#171717",
-    "--ui-ink-muted": "#6b6b67",
-    "--ui-line": "rgba(23, 23, 23, 0.09)",
-    "--ui-accent": "#62bfad",
-    "--ui-accent-soft": "#eaf6f3",
-    "--ui-accent-strong": "#347f72",
+    "--ui-canvas": "#fbf5e5",
+    "--ui-surface": "#fffdf4",
+    "--ui-surface-muted": "#eee4ca",
+    "--ui-ink": "#182f29",
+    "--ui-ink-muted": "#545e50",
+    "--ui-line": "rgba(95, 78, 38, 0.23)",
+    "--ui-accent": "#d4aa58",
+    "--ui-accent-soft": "#dbe9d7",
+    "--ui-accent-strong": "#19624e",
   };
   const darkTokens = {
-    "--ui-canvas": "#111210",
-    "--ui-surface": "#181a18",
-    "--ui-surface-muted": "#1d201e",
-    "--ui-ink": "#f5f5f2",
-    "--ui-ink-muted": "#a4a7a2",
-    "--ui-line": "rgba(255, 255, 255, 0.1)",
-    "--ui-accent-soft": "rgba(98, 191, 173, 0.14)",
-    "--ui-accent-strong": "#82d2c3",
+    "--ui-canvas": "#091e1c",
+    "--ui-surface": "#102c29",
+    "--ui-surface-muted": "#153631",
+    "--ui-ink": "#fff3ce",
+    "--ui-ink-muted": "#b9cbbb",
+    "--ui-line": "rgba(237, 202, 131, 0.24)",
+    "--ui-accent-soft": "#22473f",
+    "--ui-accent-strong": "#f2cd7c",
   };
 
   const root = ruleBodyContaining(css, ":root", "--notion-max-width");

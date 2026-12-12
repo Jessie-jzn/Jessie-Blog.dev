@@ -2,15 +2,14 @@
  * 首页：从 Notion 读取首页或文章库数据，按内容世界组织首页展示与国际化文案。
  */
 import { GetStaticProps } from 'next';
-import NotionService from '@/lib/notion/NotionServer';
 import { NOTION_HOME_ID, NOTION_POST_ID } from '@/lib/constants';
 import SiteConfig from '@/site.config';
 import HomeLayout from '@/components/layouts/HomeLayout';
-import getDataBaseList from '@/lib/notion/getDataBaseList';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { useTranslation } from 'next-i18next';
 import { CommonSEO } from '@/components/SEO';
 import * as Types from '@/lib/type';
+import styles from '@/components/home/grove/Journal.module.css';
 import HomeHero from '@/components/home/HomeHero';
 import TechnicalGuideSection from '@/components/home/TechnicalGuideSection';
 import WhvGuideSection from '@/components/home/WhvGuideSection';
@@ -23,8 +22,6 @@ import { selectTechnicalPosts } from '@/lib/home/selectTechnicalPosts';
 import { selectTravelPosts } from '@/lib/home/selectTravelPosts';
 import { isLocalePost } from '@/lib/routing/localizedPosts';
 
-const notionService = new NotionService();
-
 export const getStaticProps: GetStaticProps = async ({ locale }) => {
   let posts = [] as Types.Post[];
   let technicalPosts: Types.Post[] = [];
@@ -32,15 +29,37 @@ export const getStaticProps: GetStaticProps = async ({ locale }) => {
   let travelPosts: Types.Post[] = [];
 
   if (!SiteConfig.useCustomHomeLayout) {
+    const { default: NotionService } = await import('@/lib/notion/NotionServer');
+    const notionService = new NotionService();
     posts = (await notionService.getPage(NOTION_HOME_ID)) as unknown as Types.Post[];
   } else {
-    const response = await getDataBaseList({
-      pageId: NOTION_POST_ID,
-      from: 'home-index',
-    });
-    posts = ((response?.allPages || []) as Types.Post[]).filter((post) =>
-      isLocalePost(post, locale || 'zh')
-    );
+    const development = process.env.NODE_ENV === 'development';
+    const loadArticles = async () => {
+      const { default: getDataBaseList } = await import('@/lib/notion/getDataBaseList');
+      const response = await getDataBaseList({ pageId: NOTION_POST_ID, from: 'home-index' });
+      return ((response?.allPages || []) as Types.Post[]).filter(post =>
+        isLocalePost(post, locale || 'zh')
+      );
+    };
+    if (development) {
+      const { previewPosts } = await import('@/lib/home/previewPosts');
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      try {
+        posts = process.env.NOTION_API_KEY ? await Promise.race([
+          loadArticles(),
+          new Promise<never>((_, reject) => {
+            timer = setTimeout(() => reject(new Error('Preview timeout')), 4500);
+          }),
+        ]) : previewPosts(locale);
+      } catch (error) {
+        console.warn('Notion unavailable. Using local article previews.', error);
+        posts = previewPosts(locale);
+      } finally {
+        clearTimeout(timer);
+      }
+    } else {
+      posts = await loadArticles();
+    }
 
     whvPosts = posts
       .filter(
@@ -86,12 +105,12 @@ const Home = ({ technicalPosts, whvPosts, travelPosts }: HomeProps) => {
       <div>
         <HomeHero email={SiteConfig.email} />
 
-        <div className='relative z-10'>
+        <div className={styles.journal}>
+          <HomeContentWorlds />
+
           <HomeProjectsPreview />
 
           <HomeAboutPreview />
-
-          <HomeContentWorlds />
 
           <TechnicalGuideSection posts={technicalPosts} />
 

@@ -1,101 +1,268 @@
-/** 浅色双栏首页首屏，保留真实介绍、邮件和 GitHub 入口。 */
-import HeroPortrait from './HeroPortrait';
-import TypewriterText from './TypewriterText';
+import Scenery from './grove/Scenery';
+import { createQuest, gateSong, playGateNote } from './grove/quest';
+import { useRef, useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'next-i18next';
-import { FiGithub, FiArrowUpRight } from 'react-icons/fi';
+import { FiGithub, FiMail, FiVolume2, FiVolumeX, FiX } from 'react-icons/fi';
 import { GITHUB_PROFILE_URL } from '@/lib/home/openSourceProjects';
+import { Inventory, MiniMap } from './grove/Inventory';
+import { keys, useMusic } from './grove/music';
+import type { Region } from './grove/landscape';
+import styles from './grove/Grove.module.css';
 
-interface HomeHeroProps {
-  email: string;
-}
+const areas = [
+  { id: 'grove', name: 'Grove', route: '/technical', song: '0320' },
+  { id: 'bay', name: 'Bay', route: '/travel', song: '1421' },
+  { id: 'ruins', name: 'Ruins', route: '/projects', song: '4034' },
+] as const;
+type Panel = 'profile' | 'map' | 'play';
 
-const HomeHero: React.FC<HomeHeroProps> = ({ email }) => {
+export default function HomeHero({ email }: { email: string }) {
   const { t } = useTranslation('home');
-  const mailHint = t('landing.hero.mailHint');
+  const [region, setRegion] = useState<Region>('grove');
+  const [panel, setPanel] = useState<Panel>('map');
+  const [notes, setNotes] = useState('');
+  const [quest] = useState(createQuest);
+  const [playing, setPlaying] = useState(false);
+  const [phrase, setPhrase] = useState(0);
+  const [score, setScore] = useState(0);
+  const [won, setWon] = useState(false);
+  const hero = useRef<HTMLElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const music = useMusic();
+  const current = areas.find(area => area.id === region)!;
+  const headline = t('landing.hero.headline', { returnObjects: true }) as string[];
+  const paragraphs = t('landing.hero.paragraphs', { returnObjects: true }) as string[];
 
-  const headlineRaw = t('landing.hero.headline', {
-    returnObjects: true,
-  }) as unknown;
-  const paragraphsRaw = t('landing.hero.paragraphs', {
-    returnObjects: true,
-  }) as unknown;
+  function explore(active: boolean) {
+    const canvas = hero.current?.querySelector('canvas');
+    if (active && canvas?.style.opacity !== '1') return open('map');
+    Object.assign(quest, createQuest(), { active });
+    quest.update = (count, finished) => {
+      setScore(count);
+      setWon(finished);
+      if (music.playing) music.note(finished ? 4 : count);
+    };
+    setPhrase(0);
+    setScore(0);
+    setWon(false);
+    setPlaying(active);
+    if (active) window.scrollTo(0, 0);
+    canvas?.dispatchEvent(new Event('quest'));
+  }
 
-  const headline = Array.isArray(headlineRaw)
-    ? headlineRaw.map(String).filter(Boolean)
-    : [];
+  function perform(index: number) {
+    if (!quest.won || quest.opened) return;
+    music.note(index);
+    playGateNote(quest, index);
+    setPhrase(quest.phrase);
+  }
 
-  const paragraphs = Array.isArray(paragraphsRaw)
-    ? paragraphsRaw.map(String)
-    : [];
+  useEffect(() => {
+    if (!playing) return;
+    const controls: Record<string, string> = {
+      KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down',
+      KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', Space: 'jump',
+    };
+    const release = () => quest.keys.clear();
+    function key(e: KeyboardEvent) {
+      if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
+      if (e.code === 'Escape') {
+        hero.current?.querySelector<HTMLButtonElement>('[data-exit]')?.click();
+        return;
+      }
+      if (quest.won) {
+        const index = ['KeyA','ArrowLeft','ArrowDown','ArrowUp','ArrowRight'].indexOf(e.code);
+        if (index >= 0) {
+          e.preventDefault();
+          if (e.type === 'keydown' && !e.repeat) {
+            hero.current?.querySelector<HTMLButtonElement>(`[data-tone="${index}"]`)?.click();
+          }
+        }
+        return;
+      }
+      const action = controls[e.code];
+      if (!action) return;
+      e.preventDefault();
+      if (e.type === 'keyup') quest.keys.delete(action);
+      else if (!e.repeat) quest.keys.add(action);
+    }
+    window.addEventListener('keydown', key);
+    window.addEventListener('keyup', key);
+    window.addEventListener('blur', release);
+    return () => {
+      release();
+      window.removeEventListener('keydown', key);
+      window.removeEventListener('keyup', key);
+      window.removeEventListener('blur', release);
+    };
+  }, [playing, quest]);
+
+  function open(next: Panel) {
+    setNotes('');
+    setPanel(next);
+    dialog.current?.showModal();
+  }
+  function visit(id: Region) {
+    setRegion(id);
+    dialog.current?.close();
+  }
+  function play(index: number) {
+    music.note(index);
+    const sequence = (notes + index).slice(-4);
+    setNotes(sequence);
+    const match = areas.find(area => area.song === sequence);
+    if (match) visit(match.id);
+  }
 
   return (
-    <section className='relative overflow-hidden bg-canvas'>
-      <div className='site-container grid items-center gap-8 pb-10 pt-12 md:min-h-[34rem] md:grid-cols-2 md:gap-10 md:py-16'>
-        <div
-          className='relative z-10 max-w-xl motion-reduce:transition-none'
-        >
-          <p className='mb-6 text-[11px] font-medium tracking-[0.08em] text-subtle'>
-            {t('landing.hero.badge')}
-          </p>
-
-          <h1 className='text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.055em] text-ink sm:text-[3.5rem] lg:text-[4.25rem]'>
-            <span className='block'>CODE.</span>
-            <span className='block'>TRAVEL. LIVE.</span>
-          </h1>
-          <p className='mt-6 text-xl font-medium tracking-tight text-ink'>
-            {headline.map((line, i) => (
-              <span key={`headline-${i}`}>
-                <TypewriterText text={line} delay={0.15 + headline.slice(0, i).join('').length * 0.06} />
-                {i < headline.length - 1 ? <br /> : null}
-              </span>
-            ))}
-          </p>
-
-          <div className='mt-3 max-w-md space-y-2 text-sm leading-7 text-subtle'>
-            {paragraphs.map((block, idx) => (
-              <p
-                key={`paragraph-${idx}`}
-                className='whitespace-pre-line'
-              >
-                {block}
-              </p>
-            ))}
-          </div>
-
-          <div className='mt-7 flex flex-wrap items-center gap-3'>
-            <Link href='/post' className='editorial-focus inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-6 text-sm font-medium text-[#171717] transition-colors hover:bg-primarySoft hover:text-primaryStrong'>
-              {t('landing.hero.secondaryCta')} <FiArrowUpRight aria-hidden='true' />
-            </Link>
-            <a href={GITHUB_PROFILE_URL} target='_blank' rel='noreferrer' className='editorial-focus inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-5 text-sm font-medium text-ink transition-colors hover:border-primary hover:bg-primarySoft'>
-              <FiGithub aria-hidden='true' /> GitHub <FiArrowUpRight aria-hidden='true' />
-            </a>
-            <a
-              href={`mailto:${email}?subject=${encodeURIComponent(
-                t('landing.hero.primaryMailSubject'),
-              )}`}
-              className='editorial-focus inline-flex min-h-11 items-center gap-2 rounded-md px-2 text-xs font-medium text-primaryStrong hover:underline motion-reduce:transition-none'
-            >
-              {t('landing.hero.primaryCta')} <FiArrowUpRight aria-hidden='true' />
-            </a>
-          </div>
-          {mailHint?.trim() ? (
-            <p className='mt-4 max-w-md text-[11px] leading-relaxed text-subtle'>
-              {mailHint}
-            </p>
-          ) : null}
-        </div>
-
-        <HeroPortrait />
+    <section ref={hero} className={styles.hero} data-region={region} data-playing={playing}>
+      <Scenery region={region} quest={quest} />
+      <div className={styles.veil} aria-hidden />
+      <div className={styles.dust} aria-hidden>
+        {Array.from({ length: 48 }, (_, i) => (
+          <i key={i} style={{ left: (i * 37 % 101) + '%', top: (i * i * 7 % 97) + '%',
+            animationDelay: -i * .39 + 's' }} />
+        ))}
       </div>
-      <div className='site-container'>
-        <div className='flex flex-wrap justify-between gap-2 border-t border-line py-4 text-[11px] text-subtle'>
-          <span>{t('landing.hero.footerLeft')}</span>
-          <span>{t('landing.hero.footerRight')}</span>
+      {!playing && (
+        <div className={styles.wind} aria-hidden>
+          {Array.from({ length: 14 }, (_, i) => (
+            <i key={i} style={{
+              left: (i * 43 % 114) + '%', width: 9 + (i * 7 % 16),
+              animationDuration: 8 + i % 6 + 's', animationDelay: -i * 2.71 + 's',
+            }} />
+          ))}
+        </div>
+      )}
+      <div className={styles.life} aria-hidden>
+        {[1,2,3,4,5].map(i => (
+          <svg key={i} viewBox="0 0 32 30">
+            <path fill="#ef3443" stroke="#fff5ca" strokeWidth="2" d="M16 28Q-4 14 3 5Q9 -2 16 6Q24 -2 29 5Q36 14 16 28Z"/>
+            <path fill="#ffadb0" d="M5 12Q5 3 13 7Z"/>
+          </svg>
+        ))}
+        <div />
+      </div>
+      <Inventory onBio={() => open('profile')} onPlay={() => open('play')} />
+      <div className={styles.copy}>
+        <p className={styles.kicker}>✦　{t('adventure.journal')}</p>
+        <h1 aria-live="polite">Jessie’s <em key={region}>{current.name}</em></h1>
+        <p className={styles.tagline}>{t(`adventure.${region}.intro`)}</p>
+        <div className={styles.actions}>
+          <button onClick={() => explore(true)}>
+            <b>A</b>{t('adventure.explore')} <span>▸</span>
+          </button>
+          <Link href='/post' prefetch={false} className="motion-reduce:transition-none">
+            {t('landing.hero.secondaryCta')} ↗
+          </Link>
         </div>
       </div>
+      <Link data-portal="" href={current.route} prefetch={false} className={styles.portal} aria-label={t(`adventure.${region}.link`)}>
+        <span>{t(`adventure.${region}.link`)} ↗</span>
+      </Link>
+      <button className={styles.audio} onClick={music.toggle} aria-pressed={music.playing}>
+        {music.playing ? <FiVolume2/> : <FiVolumeX/>}{t(music.playing ? 'adventure.soundOn' : 'adventure.soundOff')}
+      </button>
+      <a className={styles.scroll} href="#journal">{t('adventure.scroll')}<span>⌄</span></a>
+      <MiniMap region={region} onOpen={() => open('map')} />
+
+      {playing && (
+        <div className={styles.hud}>
+          <button data-exit onClick={() => explore(false)}>×　{t('adventure.exit')}</button>
+          <div className={styles.objective} role="status">
+            <strong key={score}>{gateSong.map((note,i) => (
+              <span key={note} data-found={i < score}>♪</span>
+            ))}</strong>
+            {t(quest.opened ? 'adventure.won' : won ? 'adventure.perform' :
+              score === 3 ? 'adventure.gate' : 'adventure.collect')}
+          </div>
+          {quest.opened ? (
+            <button className={styles.reward} onClick={() => { explore(false); open('map'); }}>
+              {t('adventure.map')}　▶
+            </button>
+          ) : won ? (
+            <div className={styles.song} role="group" aria-label={t('adventure.perform')}>
+              {gateSong.map((note,i) => (
+                <button key={note} data-tone={note} data-played={i < phrase}
+                  aria-current={i === phrase ? 'step' : undefined} onClick={() => perform(note)}>
+                  {keys[note]}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <>
+              <div className={styles.location}>{t(`adventure.${region}.name`)}</div>
+              <p>{t('adventure.controls')}</p>
+              {['up','left','down','right','jump'].map((action, index) => (
+                <button key={action} data-key={action}
+                  onPointerDown={e => {
+                    e.currentTarget.setPointerCapture(e.pointerId);
+                    quest.keys.add(action);
+                  }}
+                  onLostPointerCapture={() => quest.keys.delete(action)}
+                  onContextMenu={e => e.preventDefault()}>
+                  {['↑','←','↓','→', t('adventure.leap')][index]}
+                </button>
+              ))}
+            </>
+          )}
+        </div>
+      )}
+      <dialog ref={dialog} className={styles.dialog} aria-labelledby="panel-title"
+        onKeyDown={e => {
+          if (panel !== 'play' || e.altKey || e.ctrlKey || e.metaKey) return;
+          const index = ['a','arrowleft','arrowdown','arrowup','arrowright'].indexOf(e.key.toLowerCase());
+          if (index >= 0) {
+            e.preventDefault();
+            if (!e.repeat) play(index);
+          }
+        }}>
+        <button className={styles.close} aria-label={t('adventure.close')} onClick={() => dialog.current?.close()}><FiX/></button>
+        <h2 id="panel-title">✦　{t(`adventure.${panel}`)}</h2>
+        {panel === 'profile' ? (
+          <>
+            {headline.map((line, i) => <strong key={`headline-${i}`}>{line}</strong>)}
+            {paragraphs.map((line, idx) => <p key={`paragraph-${idx}`}>{line}</p>)}
+            <div className={styles.contacts}>
+              <a href={GITHUB_PROFILE_URL} target="_blank" rel="noreferrer"><FiGithub/>GitHub</a>
+              <a href={`mailto:${email}?subject=${encodeURIComponent(t('landing.hero.primaryMailSubject'))}`}><FiMail/>{t('landing.hero.primaryCta')}</a>
+              <Link href="/about">{t('landing.profile.more')} ↗</Link>
+            </div>
+          </>
+        ) : (
+          <>
+            <p>{t(panel === 'play' ? 'adventure.instructions' : 'adventure.drag')}</p>
+            {panel === 'play' && (
+              <>
+                <div className={styles.keys}>
+                  {keys.map((key, i) => <button key={key} onClick={() => play(i)}>{key}</button>)}
+                </div>
+                <output className={styles.staff} aria-live="polite">
+                  {notes.split('').map((n,i) => (
+                    <span key={i + n} style={{ top: 51 - Number(n)*8 }}>{keys[Number(n)]}</span>
+                  ))}
+                </output>
+              </>
+            )}
+            {areas.map(area => (
+              <div className={styles.row} key={area.id}>
+                {panel === 'play' ? (
+                  <><span>{t(`adventure.${area.id}.name`)}</span>
+                    <strong>{area.song.split('').map(n => keys[Number(n)]).join('　')}</strong></>
+                ) : (
+                  <>
+                    <button onClick={() => visit(area.id)} aria-pressed={region === area.id}>
+                      {region === area.id ? '◆' : '◇'}　{t(`adventure.${area.id}.name`)}
+                    </button>
+                    <Link href={area.route} prefetch={false}>{t(`adventure.${area.id}.link`)} ↗</Link>
+                  </>
+                )}
+              </div>
+            ))}
+          </>
+        )}
+      </dialog>
     </section>
   );
-};
-
-export default HomeHero;
+}

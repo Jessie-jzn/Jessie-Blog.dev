@@ -43,10 +43,10 @@ const NavMobile = () => {
   }, [navShow, router.events]);
 
   const isActiveLink = (href: string) => {
-    if (href === "/") return router.asPath === "/";
+    if (href === "/") return router.pathname === "/";
 
     const basePath = href.replace(/^\/|\/$/g, "");
-    const currentPath = router.asPath.replace(/^\/|\/$/g, "");
+    const currentPath = router.asPath.split(/[?#]/)[0].replace(/^\/|\/$/g, "");
     return (
       currentPath === basePath ||
       currentPath.startsWith(`${basePath}/`) ||

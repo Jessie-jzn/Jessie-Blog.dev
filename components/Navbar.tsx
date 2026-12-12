@@ -58,10 +58,10 @@ const Navbar = ({
 
   const isActiveLink = useCallback(
     (href: string): boolean => {
-      if (href === "/") return router.asPath === "/";
+      if (href === "/") return router.pathname === "/";
 
       const basePath = href.replace(/^\/|\/$/g, "");
-      const currentPath = router.asPath.replace(/^\/|\/$/g, "");
+      const currentPath = router.asPath.split(/[?#]/)[0].replace(/^\/|\/$/g, "");
       return (
         currentPath === basePath ||
         currentPath.startsWith(`${basePath}/`) ||
@@ -69,7 +69,7 @@ const Navbar = ({
         currentPath.includes(`/${basePath}-`)
       );
     },
-    [router.asPath],
+    [router.asPath, router.pathname],
   );
 
   const showSolidBg = !isFull || scrolled;
@@ -86,9 +86,6 @@ const Navbar = ({
   const hoverTextColor = !showSolidBg && currentTheme === "dark"
     ? "hover:text-white"
     : "hover:text-primaryStrong";
-  const underlineColor = !showSolidBg && currentTheme === "dark"
-    ? "bg-white"
-    : "bg-primaryStrong";
   const overlayControlSurface = currentTheme === "dark"
     ? "!border-white/30 !bg-black/20 !text-white hover:!bg-black/30"
     : "!border-black/15 !bg-white/80 !text-ink hover:!bg-white";
@@ -97,7 +94,7 @@ const Navbar = ({
   return (
     <header
       className={[
-        "fixed left-0 top-0 z-[999] w-full border-b transition-colors duration-300",
+        "grove-bar fixed left-0 top-0 z-[999] w-full border-b transition-colors duration-300",
         showSolidBg ? "border-line bg-surface/90 backdrop-blur-xl" : "border-transparent bg-transparent backdrop-blur-sm",
         textColor,
         className,
@@ -143,12 +140,9 @@ const Navbar = ({
                   }`}
                 >
                   {link.title}
-                  <span
-                    aria-hidden="true"
-                    className={`absolute inset-x-0 -bottom-px h-0.5 rounded-full ${underlineColor} transition-opacity ${
-                      isActive ? "opacity-100" : "opacity-0"
-                    }`}
-                  />
+                  {isActive && (
+                    <span aria-hidden="true" className="absolute -left-2.5 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rotate-45 bg-current" />
+                  )}
                 </Link>
               );
             })}

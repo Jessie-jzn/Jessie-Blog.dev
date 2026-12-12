@@ -16,7 +16,7 @@ const Footer: React.FC<FooterProps> = ({ className }) => {
 
   return (
     <footer
-      className={`w-full border-t border-line bg-muted text-ink ${className || ""}`}
+      className={`grove-footer w-full border-t border-line bg-muted text-ink ${className || ""}`}
     >
       <div className="site-container py-12 xs:py-8">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
@@ -34,7 +34,7 @@ const Footer: React.FC<FooterProps> = ({ className }) => {
             >
               {SiteConfig.email}
             </a>
-            <Link href='/projects' className='editorial-focus ml-4 text-sm font-medium text-primaryStrong hover:underline'>
+            <Link href='/projects' className='editorial-focus ml-4 text-sm font-medium text-primaryStrong transition-colors hover:text-ink'>
               {t('nav.projects')}
             </Link>
           </div>
